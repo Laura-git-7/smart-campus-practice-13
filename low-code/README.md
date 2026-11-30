@@ -39,3 +39,8 @@ src/lib/sampleRoom.ts     fictional room and bookings
 src/lib/availability.test.ts  Vitest tests
 src/App.tsx               UI
 AGENTS.md                 instructions for coding agents
+
+## Versions
+- `baseline` (6a2dc48): frozen starting version for Practice #12/#13
+- `practice-13` (a4d214b): version submitted for Practice #13
+- `assignment-06`: final version for Assignment #06 (code review fixes)
