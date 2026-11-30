@@ -45,6 +45,7 @@ const App: React.FC = () => {
   const [endStr, setEndStr] = useState<string>('15:30');
 
   // Unparseable input is surfaced as a validation message (AC6), never silently coerced.
+  const invalidInputMessage = 'Enter all times as HH:MM.';
   const currentTime = timeInputToMinutes(currentStr);
   const start = timeInputToMinutes(startStr);
   const end = timeInputToMinutes(endStr);
@@ -58,14 +59,13 @@ const App: React.FC = () => {
     [room, currentTime, start, end, hasInvalidInput]
   );
 
-  const duration = requestedDuration(start, end);
+  const duration = start !== null && end !== null ? requestedDuration(start, end) : 0;
   const durationStr = duration > 0 ? `${duration} min` : '—';
 
   // --- Explain feature ---
   const [studentNote, setStudentNote] = useState<string>('');
   const [simMode, setSimMode] = useState<ExplainSimulationMode>('normal');
   const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
-  const invalidInputMessage = 'Enter all times as HH:MM.';
 
   // Clear stale explanations whenever the interval inputs change.
   const intervalKey = `${currentStr}|${startStr}|${endStr}`;
@@ -163,7 +163,7 @@ const App: React.FC = () => {
               </span>
               <input
                 type="time"
-                value={fmtTime(currentTime)}
+                value={currentTime === null ? '' : fmtTime(currentTime)}
                 onChange={(e) => setCurrentStr(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
@@ -176,7 +176,7 @@ const App: React.FC = () => {
               <span className="text-sm font-medium text-slate-700">Start</span>
               <input
                 type="time"
-                value={fmtTime(start)}
+                value={start === null ? '' : fmtTime(start)}
                 onChange={(e) => setStartStr(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
@@ -189,7 +189,7 @@ const App: React.FC = () => {
               <span className="text-sm font-medium text-slate-700">End</span>
               <input
                 type="time"
-                value={fmtTime(end)}
+                value={end === null ? '' : fmtTime(end)}
                 onChange={(e) => setEndStr(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
