@@ -234,10 +234,20 @@ describe('time parsing and formatting', () => {
     }
   });
 
-  it('reads time input values as minutes and treats unreadable input as 00:00', () => {
+  it('reads time input values as minutes and returns null for unreadable input', () => {
     expect(timeInputToMinutes('14:30')).toBe(870);
-    expect(timeInputToMinutes('')).toBe(0);
-    expect(timeInputToMinutes('bad')).toBe(0);
+    expect(timeInputToMinutes('')).toBeNull();
+    expect(timeInputToMinutes('bad')).toBeNull();
+  });
+
+  it('issue 2: unparseable time input is never silently coerced to 00:00', () => {
+    // Empty, malformed, and out-of-range inputs must all read as null (not 0),
+    // so the UI can show a validation message instead of a fake midnight.
+    for (const value of ['', '   ', 'bad', '25:00', '12:60', '1:5']) {
+      expect(timeInputToMinutes(value)).toBeNull();
+    }
+    // A genuinely valid midnight still parses to 0 — distinct from null.
+    expect(timeInputToMinutes('00:00')).toBe(0);
   });
 
   it('measures the duration of forward intervals only', () => {

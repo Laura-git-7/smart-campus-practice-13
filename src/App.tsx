@@ -44,13 +44,18 @@ const App: React.FC = () => {
   const [startStr, setStartStr] = useState<string>('14:30');
   const [endStr, setEndStr] = useState<string>('15:30');
 
+  // Unparseable input is surfaced as a validation message (AC6), never silently coerced.
   const currentTime = timeInputToMinutes(currentStr);
   const start = timeInputToMinutes(startStr);
   const end = timeInputToMinutes(endStr);
+  const hasInvalidInput = currentTime === null || start === null || end === null;
 
   const result = useMemo(
-    () => checkAvailability(room, { currentTime, start, end }),
-    [room, currentTime, start, end]
+    () =>
+      hasInvalidInput
+        ? { decision: 'unavailable' as const, reasons: [invalidInputMessage] }
+        : checkAvailability(room, { currentTime, start, end }),
+    [room, currentTime, start, end, hasInvalidInput]
   );
 
   const duration = requestedDuration(start, end);
@@ -60,9 +65,10 @@ const App: React.FC = () => {
   const [studentNote, setStudentNote] = useState<string>('');
   const [simMode, setSimMode] = useState<ExplainSimulationMode>('normal');
   const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
+  const invalidInputMessage = 'Enter all times as HH:MM.';
 
   // Clear stale explanations whenever the interval inputs change.
-  const intervalKey = `${currentTime}|${start}|${end}`;
+  const intervalKey = `${currentStr}|${startStr}|${endStr}`;
   const [lastIntervalKey, setLastIntervalKey] = useState<string>(intervalKey);
   if (intervalKey !== lastIntervalKey) {
     setLastIntervalKey(intervalKey);
@@ -70,6 +76,7 @@ const App: React.FC = () => {
   }
 
   const handleExplain = () => {
+    if (hasInvalidInput || currentTime === null || start === null || end === null) return;
     const res = explainAvailability({
       roomLabel: `${room.building} ${room.name}`,
       start,
@@ -157,7 +164,7 @@ const App: React.FC = () => {
               <input
                 type="time"
                 value={fmtTime(currentTime)}
-                onChange={(e) => setCurrentStr(e.target.value || '00:00')}
+                onChange={(e) => setCurrentStr(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
               <span className="text-xs text-slate-400">
@@ -170,7 +177,7 @@ const App: React.FC = () => {
               <input
                 type="time"
                 value={fmtTime(start)}
-                onChange={(e) => setStartStr(e.target.value || '00:00')}
+                onChange={(e) => setStartStr(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
               <span className="text-xs text-slate-400">
@@ -183,7 +190,7 @@ const App: React.FC = () => {
               <input
                 type="time"
                 value={fmtTime(end)}
-                onChange={(e) => setEndStr(e.target.value || '00:00')}
+                onChange={(e) => setEndStr(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
               <span className="text-xs text-slate-400">

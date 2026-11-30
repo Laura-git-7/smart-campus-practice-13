@@ -32,9 +32,10 @@ export interface CheckResult {
 export const MINUTES_PER_DAY = 1440;
 export const MAX_DURATION = 120;
 
-/** Format minutes-after-midnight as HH:MM. */
+/** Format minutes-after-midnight as HH:MM. 1440 renders as 24:00 (end of day). */
 export function fmtTime(m: number): string {
   const clamped = Math.max(0, Math.min(MINUTES_PER_DAY, Math.round(m)));
+  if (clamped === MINUTES_PER_DAY) return '24:00';
   const h = Math.floor(clamped / 60) % 24;
   const min = clamped % 60;
   return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
@@ -50,9 +51,9 @@ export function parseTime(value: string): number | null {
   return h * 60 + min;
 }
 
-/** Minutes for an HH:MM input value; unreadable input reads as 00:00. */
-export function timeInputToMinutes(value: string): number {
-  return parseTime(value) ?? 0;
+/** Minutes for an HH:MM input value, or null when it cannot be parsed. */
+export function timeInputToMinutes(value: string): number | null {
+  return parseTime(value);
 }
 
 /** Length of an interval in minutes, or 0 when it is not a forward interval. */
