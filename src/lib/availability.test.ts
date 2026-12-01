@@ -101,7 +101,7 @@ describe('AC2: maximum duration', () => {
 
   it(`rejects an interval of ${MAX_DURATION + 1} minutes`, () => {
     expect(check(openRoom, at(9), at(13), at(13) + MAX_DURATION + 1).reasons).toEqual([
-      `Requested duration is ${MAX_DURATION + 1} min; the maximum allowed is ${MAX_DURATION} min.`,
+      'Requested duration is 121 min, which is 1 min over the 120-minute limit. Choose an end time no later than 15:00.',
     ]);
   });
 });
@@ -284,7 +284,7 @@ describe('regression: past time, reversed interval, duration, blocked room, over
 
   it('AC2 rejects 121 minutes on an otherwise free slot', () => {
     expect(check(openRoom, at(9), at(13), at(15, 1)).reasons).toEqual([
-      'Requested duration is 121 min; the maximum allowed is 120 min.',
+      'Requested duration is 121 min, which is 1 min over the 120-minute limit. Choose an end time no later than 15:00.',
     ]);
   });
 
