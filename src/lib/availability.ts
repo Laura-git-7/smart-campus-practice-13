@@ -96,7 +96,7 @@ export function validateInput(input: CheckInput): string[] {
     const duration = requestedDuration(start, end);
     if (duration > MAX_DURATION) {
       reasons.push(
-        `Requested duration is ${duration} min; the maximum allowed is ${MAX_DURATION} min.`
+        `Requested duration is ${duration} min, which is ${duration - MAX_DURATION} min over the ${MAX_DURATION}-minute limit. Choose an end time no later than ${fmtTime(start + MAX_DURATION)}.`
       );
     }
   }
